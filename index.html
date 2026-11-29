@@ -33,6 +33,7 @@
     font: 600 13px Inter, Arial, sans-serif; cursor: pointer;
   }
   .print-btn { background: #a9533d; color: #fff; }
+  .a4-btn { background: #24733b; color: #fff; }
   .hint { margin: 0 0 12px; color: #666; font-size: 13px; }
   .preview-wrap {
     background: #fff; border-radius: 12px; padding: 18px;
@@ -87,7 +88,6 @@
     flex-direction: column;
     justify-content: flex-start;
     gap: 1mm;
-    border-bottom: 1px dotted #ccc;
     break-inside: avoid;
   }
   .serial {
@@ -105,8 +105,6 @@
     align-items: flex-end;
     gap: 2mm;
     margin-top: 3mm;
-    padding-top: 2mm;
-    border-top: 1.2px solid #a9533d;
     white-space: nowrap;
     font-size: 9px;
     line-height: 1.4;
@@ -125,13 +123,15 @@
     height: 4mm;
     border-bottom: 1px solid #555;
   }
-  .total-line { width: 9mm; }
+  .total-line { width: 14mm; }
   .name-line { flex: 1; min-width: 10mm; }
+  .a4-print-layout { display: none; }
+
+  @page thermal { size: 80mm auto; margin: 0; }
+  @page a4-sheet { size: A4 portrait; margin: 4mm; }
 
   @media print {
-    @page { size: 80mm auto; margin: 0; }
     html, body {
-      width: 80mm !important;
       margin: 0 !important;
       padding: 0 !important;
       background: #fff !important;
@@ -141,7 +141,11 @@
       print-color-adjust: exact;
     }
     .no-print { display: none !important; }
-    .app, .preview-wrap {
+    .app { max-width: none !important; }
+
+    body.print-80 { page: thermal; width: 80mm !important; }
+    body.print-80 .app,
+    body.print-80 .preview-wrap {
       width: 80mm !important;
       max-width: none !important;
       margin: 0 !important;
@@ -150,13 +154,53 @@
       border-radius: 0 !important;
       box-shadow: none !important;
     }
-    .paper {
+    body.print-80 .paper {
       width: 80mm !important;
       max-width: none !important;
       margin: 0 !important;
       padding: 0 6mm !important;
     }
-    .coupon { break-inside: avoid; }
+    body.print-80 .a4-print-layout { display: none !important; }
+    body.print-80 .coupon { break-inside: avoid; }
+
+    body.print-a4 {
+      page: a4-sheet;
+      width: 194mm !important;
+      height: 281mm !important;
+    }
+    body.print-a4 .app {
+      width: 194mm !important;
+      height: 281mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body.print-a4 .preview-wrap { display: none !important; }
+    body.print-a4 .a4-print-layout {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 2mm;
+      width: 202mm;
+      height: 289mm;
+    }
+    body.print-a4 .a4-cell {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      break-inside: avoid;
+    }
+    body.print-a4 .a4-cell .paper {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80mm !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 6mm !important;
+      transform: translate(-50%, -50%) scale(.82);
+      transform-origin: center center;
+    }
   }
 </style>
 </head>
@@ -164,11 +208,12 @@
 <main class="app">
   <header class="toolbar no-print">
     <div>
-      <h1>Jungle Cafe Coupon Printer</h1>
+      <h1>JUNGLE CAFE COUPONS</h1>
       <span class="tag">80mm Thermal · Inter Font</span>
     </div>
     <div class="actions">
-      <button class="print-btn" type="button" onclick="window.print()">🖨 Print Coupons</button>
+      <button class="print-btn" type="button" onclick="print80mm()">🖨 Print 80mm</button>
+      <button class="a4-btn" type="button" onclick="printA4()">Print A4 – 9 Coupons</button>
     </div>
   </header>
 
@@ -196,6 +241,8 @@
       </footer>
     </div>
   </section>
+
+  <section class="a4-print-layout" id="a4Coupons" aria-hidden="true"></section>
 </main>
 
 <script>
@@ -230,7 +277,41 @@ function renderCoupons() {
   }
 }
 
+function buildA4Coupons() {
+  const layout = document.getElementById('a4Coupons');
+  const original = document.getElementById('couponPaper');
+  layout.innerHTML = '';
+
+  for (let index = 0; index < 9; index++) {
+    const cell = document.createElement('div');
+    cell.className = 'a4-cell';
+    const coupon = original.cloneNode(true);
+    coupon.removeAttribute('id');
+    cell.appendChild(coupon);
+    layout.appendChild(cell);
+  }
+}
+
+function printInMode(mode) {
+  document.body.classList.remove('print-80', 'print-a4');
+  document.body.classList.add(mode);
+  window.print();
+}
+
+function print80mm() {
+  printInMode('print-80');
+}
+
+function printA4() {
+  printInMode('print-a4');
+}
+
+window.addEventListener('afterprint', function () {
+  document.body.classList.remove('print-80', 'print-a4');
+});
+
 renderCoupons();
+buildA4Coupons();
 </script>
 </body>
 </html>

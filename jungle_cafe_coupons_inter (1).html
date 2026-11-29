@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jungle Cafe Coupons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #f3f4f6;
+    color: #222;
+    font-family: Inter, Arial, sans-serif;
+  }
+  .app { max-width: 760px; margin: 0 auto; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  .tag {
+    display: inline-block; margin-top: 6px; padding: 5px 9px;
+    border-radius: 20px; background: #e8f3eb; color: #24733b;
+    font-size: 11px; font-weight: 700;
+  }
+  .actions { display: flex; gap: 8px; }
+  button {
+    border: 0; border-radius: 8px; padding: 11px 15px;
+    font: 600 13px Inter, Arial, sans-serif; cursor: pointer;
+  }
+  .print-btn { background: #a9533d; color: #fff; }
+  .hint { margin: 0 0 12px; color: #666; font-size: 13px; }
+  .preview-wrap {
+    background: #fff; border-radius: 12px; padding: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  }
+  /*
+    The printed coupon area is 80mm wide with 6mm left/right
+    margins, leaving 68mm for the three columns.
+  */
+  .paper {
+    width: 80mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0 6mm;
+    background: #fff;
+    color: #222;
+    font-family: Inter, Arial, sans-serif;
+  }
+  .paper-head {
+    text-align: center;
+    white-space: nowrap;
+    margin: 0 0 3mm;
+    padding: 0 0 2mm;
+    border-bottom: 1.2px solid #a9533d;
+  }
+  .paper-head h2 {
+    margin: 0;
+    color: #a9533d;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: .1px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .coupon-column {
+    min-width: 0;
+    padding: 0 2mm;
+  }
+  .coupon-column:first-child { padding-left: 0; }
+  .coupon-column:last-child { padding-right: 0; }
+  .coupon-column:not(:last-child) {
+    border-right: 1px solid #aaa;
+  }
+  .coupon {
+    min-height: 9mm;
+    padding: 1.1mm 0 1.3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1mm;
+    border-bottom: 1px dotted #ccc;
+    break-inside: avoid;
+  }
+  .serial {
+    font-size: 10px;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .pax-writing-line {
+    width: 100%;
+    height: 3.3mm;
+    border-bottom: 1px solid #777;
+  }
+  .paper-footer {
+    display: flex;
+    align-items: flex-end;
+    gap: 2mm;
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1.2px solid #a9533d;
+    white-space: nowrap;
+    font-size: 9px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .footer-field {
+    display: flex;
+    align-items: flex-end;
+    gap: 1mm;
+    min-width: 0;
+  }
+  .total-field { flex: 0 0 auto; }
+  .name-field { flex: 1 1 auto; }
+  .footer-line {
+    display: inline-block;
+    height: 4mm;
+    border-bottom: 1px solid #555;
+  }
+  .total-line { width: 9mm; }
+  .name-line { flex: 1; min-width: 10mm; }
+
+  @media print {
+    @page { size: 80mm auto; margin: 0; }
+    html, body {
+      width: 80mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .no-print { display: none !important; }
+    .app, .preview-wrap {
+      width: 80mm !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .paper {
+      width: 80mm !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 6mm !important;
+    }
+    .coupon { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="toolbar no-print">
+    <div>
+      <h1>Jungle Cafe Coupon Printer</h1>
+      <span class="tag">80mm Thermal · Inter Font</span>
+    </div>
+    <div class="actions">
+      <button class="print-btn" type="button" onclick="window.print()">🖨 Print Coupons</button>
+    </div>
+  </header>
+
+  <p class="hint no-print">
+    Preview the complete coupon list below. Write the pax quantity in the blank space under each serial number.
+  </p>
+
+  <section class="preview-wrap">
+    <div class="paper" id="couponPaper">
+      <header class="paper-head">
+        <h2>JUNGLE CAFE COUPONS</h2>
+      </header>
+
+      <div class="columns" id="couponColumns"></div>
+
+      <footer class="paper-footer">
+        <div class="footer-field total-field">
+          <span>Total:</span>
+          <span class="footer-line total-line"></span>
+        </div>
+        <div class="footer-field name-field">
+          <span>Name:</span>
+          <span class="footer-line name-line"></span>
+        </div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+function renderCoupons() {
+  const container = document.getElementById('couponColumns');
+  container.innerHTML = '';
+
+  for (let columnIndex = 0; columnIndex < 3; columnIndex++) {
+    const column = document.createElement('div');
+    column.className = 'coupon-column';
+
+    const firstNumber = columnIndex * 10 + 1;
+    const lastNumber = firstNumber + 9;
+
+    for (let number = firstNumber; number <= lastNumber; number++) {
+      const coupon = document.createElement('div');
+      coupon.className = 'coupon';
+
+      const serial = document.createElement('div');
+      serial.className = 'serial';
+      serial.textContent = number + ')';
+
+      const writingLine = document.createElement('div');
+      writingLine.className = 'pax-writing-line';
+      writingLine.setAttribute('aria-label', 'Space to write number of pax');
+
+      coupon.append(serial, writingLine);
+      column.appendChild(coupon);
+    }
+
+    container.appendChild(column);
+  }
+}
+
+renderCoupons();
+</script>
+</body>
+</html>
